@@ -510,6 +510,17 @@
       z-index: 10;
     }
 
+    .bottom-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      padding: 16px;
+      border: 1px solid rgba(55, 38, 24, 0.13);
+      background: rgba(255, 250, 240, 0.9);
+      box-shadow: 0 10px 28px rgba(59, 43, 25, 0.08);
+      border-radius: 8px;
+    }
+
     .toast.show {
       opacity: 1;
       transform: translateX(-50%) translateY(0);
@@ -546,6 +557,13 @@
         padding: 18px;
       }
 
+      .bottom-actions {
+        position: sticky;
+        bottom: 10px;
+        z-index: 4;
+        backdrop-filter: blur(14px);
+      }
+
       .q-head {
         gap: 8px;
       }
@@ -557,6 +575,10 @@
 
     @media (max-width: 520px) {
       .panel-actions {
+        grid-template-columns: 1fr;
+      }
+
+      .bottom-actions {
         grid-template-columns: 1fr;
       }
 
@@ -586,8 +608,8 @@
         </div>
         <div class="dim-list" id="dimList" aria-label="人格维度分数"></div>
         <div class="panel-actions">
-          <button class="btn" type="button" id="resetBtn">重答</button>
-          <button class="btn primary" type="button" id="submitBtn">查看结果</button>
+          <button class="btn" type="button" id="resetBtn" data-reset>重答</button>
+          <button class="btn primary" type="button" id="submitBtn" data-submit>查看结果</button>
         </div>
       </aside>
 
@@ -603,6 +625,11 @@
         </section>
 
         <form id="quiz" class="questions" aria-label="人格测试问卷"></form>
+
+        <div class="bottom-actions" aria-label="提交测试">
+          <button class="btn" type="button" id="resetBtnBottom" data-reset>重答</button>
+          <button class="btn primary" type="button" id="submitBtnBottom" data-submit>查看结果</button>
+        </div>
 
         <section class="result" id="result" aria-live="polite"></section>
       </section>
@@ -636,77 +663,77 @@
     };
 
     const questions = [
-      { q: "当你进入一个完全陌生的新环境，第一反应通常是？", a: [
-        ["先四处看看，越陌生越有意思。", { EXP: 2, REB: 1 }],
-        ["先观察规则和关键人物，别急着行动。", { REA: 2, INT: 1 }],
-        ["找一个可靠的人或小圈子建立连接。", { SOC: 2, EMP: 1 }],
-        ["确认流程、责任和边界，避免出错。", { ORD: 2, REA: 1 }]
+      { q: "到了一个新地方，你通常会先做什么？", a: [
+        ["到处看看，先感受一下这里有什么好玩的。", { EXP: 2, REB: 1 }],
+        ["先观察谁说了算、这里有什么规矩。", { REA: 2, INT: 1 }],
+        ["先找个人聊聊，有熟人会安心很多。", { SOC: 2, EMP: 1 }],
+        ["先弄清楚流程，别一开始就出错。", { ORD: 2, REA: 1 }]
       ] },
-      { q: "面对一个不公平但普遍接受的规则，你更可能？", a: [
-        ["公开质疑，哪怕会惹麻烦。", { REB: 2, ROM: 1 }],
-        ["先判断能不能改变，再决定策略。", { REA: 2, AMB: 1 }],
-        ["尽量保护受影响的人，方法可以温和。", { EMP: 2, ORD: 1 }],
-        ["如果规则维持了整体稳定，我会谨慎处理。", { ORD: 2, REA: 1 }]
+      { q: "遇到一个你觉得不公平的规矩，你更可能？", a: [
+        ["直接说出来，不想装作没看见。", { REB: 2, ROM: 1 }],
+        ["先看有没有办法改，不能硬撞。", { REA: 2, AMB: 1 }],
+        ["先帮被影响的人，能护一点是一点。", { EMP: 2, ORD: 1 }],
+        ["会很谨慎，担心一动就把局面搞乱。", { ORD: 2, REA: 1 }]
       ] },
-      { q: "你最容易被哪种目标吸引？", a: [
-        ["做一件别人没做成、也没人敢做的事。", { EXP: 2, AMB: 1 }],
-        ["证明自己，获得更高位置或影响力。", { AMB: 2, SOC: 1 }],
-        ["守住重要的人和承诺。", { EMP: 2, ORD: 1 }],
-        ["找到一种真正值得相信的生活方式。", { ROM: 2, INT: 1 }]
+      { q: "哪种事情最容易让你认真起来？", a: [
+        ["别人觉得太难、太冒险的事。", { EXP: 2, AMB: 1 }],
+        ["能证明自己、让别人看到我的事。", { AMB: 2, SOC: 1 }],
+        ["关系到家人、朋友或承诺的事。", { EMP: 2, ORD: 1 }],
+        ["让我觉得人生有意义的事。", { ROM: 2, INT: 1 }]
       ] },
-      { q: "你对爱情或亲密关系的默认态度更接近？", a: [
-        ["如果是真正的感情，就不该被世俗完全决定。", { ROM: 2, REB: 1 }],
-        ["感情重要，但现实条件和长期责任也重要。", { ORD: 2, REA: 1 }],
-        ["我容易投入很深，也容易反复感受细节。", { INT: 2, ROM: 1 }],
-        ["亲密关系也需要边界、谈判和清醒。", { REA: 2, INT: 1 }]
+      { q: "你怎么看亲密关系？", a: [
+        ["真心很难得，不想被外界条件完全左右。", { ROM: 2, REB: 1 }],
+        ["喜欢很重要，但日子能不能过也重要。", { ORD: 2, REA: 1 }],
+        ["我会很在意细节，容易想很多。", { INT: 2, ROM: 1 }],
+        ["再亲密也要有边界，不能只靠感觉。", { REA: 2, INT: 1 }]
       ] },
-      { q: "团队里没人站出来时，你会？", a: [
-        ["自己先上，边做边改。", { EXP: 2, AMB: 1 }],
-        ["快速组织分工，把局面控住。", { AMB: 2, ORD: 1 }],
-        ["先照顾低落或被忽视的人。", { EMP: 2, SOC: 1 }],
-        ["先判断风险，避免大家一起犯错。", { REA: 2, INT: 1 }]
+      { q: "一群人卡住没人带头时，你会？", a: [
+        ["我先动起来，边做边调整。", { EXP: 2, AMB: 1 }],
+        ["把任务分一分，先让大家有方向。", { AMB: 2, ORD: 1 }],
+        ["先看看谁状态不好，别把人落下。", { EMP: 2, SOC: 1 }],
+        ["先想清楚风险，别大家一起踩坑。", { REA: 2, INT: 1 }]
       ] },
-      { q: "你更容易欣赏哪类人？", a: [
-        ["敢打破旧局的人。", { REB: 2, EXP: 1 }],
-        ["能把复杂局面算清楚的人。", { REA: 2, INT: 1 }],
-        ["值得托付、有原则的人。", { ORD: 2, EMP: 1 }],
-        ["有感染力、能让大家相信一件事的人。", { SOC: 2, ROM: 1 }]
+      { q: "你最欣赏哪种人？", a: [
+        ["敢不按老办法来的人。", { REB: 2, EXP: 1 }],
+        ["能把复杂事情理清楚的人。", { REA: 2, INT: 1 }],
+        ["靠谱、有原则、说到做到的人。", { ORD: 2, EMP: 1 }],
+        ["说话有感染力，能带动大家的人。", { SOC: 2, ROM: 1 }]
       ] },
-      { q: "在压力下，你的弱点更可能是？", a: [
-        ["冲动行动，事后再补。", { EXP: 2, REB: 1 }],
-        ["控制欲变强，难以信任别人。", { AMB: 2, REA: 1 }],
-        ["想太多，迟迟不能行动。", { INT: 2, ROM: 1 }],
-        ["过度承担，把自己压垮。", { EMP: 2, ORD: 1 }]
+      { q: "压力很大时，你更容易出现哪种情况？", a: [
+        ["先做了再说，后面再补救。", { EXP: 2, REB: 1 }],
+        ["什么都想自己控住，很难放心交给别人。", { AMB: 2, REA: 1 }],
+        ["脑子停不下来，越想越难开始。", { INT: 2, ROM: 1 }],
+        ["把别人的事也扛到自己身上。", { EMP: 2, ORD: 1 }]
       ] },
-      { q: "你在社交场合中通常？", a: [
-        ["能调动气氛，也愿意成为中心。", { SOC: 2, EXP: 1 }],
-        ["观察别人如何互动，再选择位置。", { INT: 2, REA: 1 }],
-        ["只和少数真正信任的人深入连接。", { EMP: 2, INT: 1 }],
-        ["会根据目标经营关系。", { SOC: 2, REA: 1 }]
+      { q: "在聚会或多人场合里，你通常是？", a: [
+        ["会接话、带气氛，也不怕被看见。", { SOC: 2, EXP: 1 }],
+        ["先观察大家怎么相处，再决定怎么加入。", { INT: 2, REA: 1 }],
+        ["只想和少数聊得来的人认真聊。", { EMP: 2, INT: 1 }],
+        ["会有意识地认识有用或重要的人。", { SOC: 2, REA: 1 }]
       ] },
-      { q: "你处理冲突时更像？", a: [
-        ["先讲原则，不能混淆是非。", { ORD: 2, ROM: 1 }],
-        ["先看筹码，找到对自己最有利的位置。", { REA: 2, AMB: 1 }],
-        ["先让情绪降下来，保留关系可能性。", { EMP: 2, SOC: 1 }],
-        ["先表达真实感受，不想伪装和平。", { REB: 2, INT: 1 }]
+      { q: "和别人起冲突时，你更像哪一种？", a: [
+        ["先把对错讲清楚，不能稀里糊涂。", { ORD: 2, ROM: 1 }],
+        ["先看怎么处理最划算、损失最小。", { REA: 2, AMB: 1 }],
+        ["先让大家冷静，别把关系彻底搞坏。", { EMP: 2, SOC: 1 }],
+        ["先说真实感受，不想假装没事。", { REB: 2, INT: 1 }]
       ] },
-      { q: "你最容易沉迷于什么？", a: [
-        ["一个远大的目标或执念。", { AMB: 2, ROM: 1 }],
-        ["一段关系或一种情感想象。", { ROM: 2, INT: 1 }],
-        ["一个谜题、理论或真相。", { INT: 2, REA: 1 }],
-        ["一种自由流动的新体验。", { EXP: 2, REB: 1 }]
+      { q: "你最容易被什么东西抓住注意力？", a: [
+        ["一个很大的目标，越难越放不下。", { AMB: 2, ROM: 1 }],
+        ["一段关系，或某个人带来的感觉。", { ROM: 2, INT: 1 }],
+        ["一个问题、一个真相、一个解释。", { INT: 2, REA: 1 }],
+        ["新的地方、新的玩法、新的体验。", { EXP: 2, REB: 1 }]
       ] },
-      { q: "你最自然的领导方式是？", a: [
-        ["制定策略和结构，让事情推进。", { AMB: 2, REA: 1 }],
-        ["用信念和热情感染别人。", { SOC: 2, ROM: 1 }],
-        ["以身作则，承担最重的责任。", { ORD: 2, EMP: 1 }],
-        ["打破僵局，带大家冲出去。", { REB: 2, EXP: 1 }]
+      { q: "如果你要带大家做一件事，你更习惯？", a: [
+        ["定计划、排顺序，让事情一步步推进。", { AMB: 2, REA: 1 }],
+        ["把大家说动，让他们愿意一起做。", { SOC: 2, ROM: 1 }],
+        ["自己先扛最难的部分，让大家安心。", { ORD: 2, EMP: 1 }],
+        ["先打破僵局，带大家冲出去。", { REB: 2, EXP: 1 }]
       ] },
-      { q: "如果人生是一部小说，你更像哪种主角？", a: [
-        ["为一个理想或爱付出代价的人。", { ROM: 2, INT: 1 }],
-        ["在复杂现实里经营、上升、掌控的人。", { AMB: 2, REA: 1 }],
-        ["穿越边界、不断逃离和发现的人。", { EXP: 2, REB: 1 }],
-        ["守住责任、保护他人、承受重量的人。", { EMP: 2, ORD: 1 }]
+      { q: "如果人生像一部小说，你更像哪种主角？", a: [
+        ["为了爱或理想，愿意付出代价的人。", { ROM: 2, INT: 1 }],
+        ["在复杂现实里一步步往上走的人。", { AMB: 2, REA: 1 }],
+        ["不断出发、逃离、发现新世界的人。", { EXP: 2, REB: 1 }],
+        ["守住责任，也保护身边人的人。", { EMP: 2, ORD: 1 }]
       ] }
     ];
 
@@ -799,8 +826,8 @@
     const progressText = document.getElementById("progressText");
     const progressBar = document.getElementById("progressBar");
     const result = document.getElementById("result");
-    const submitBtn = document.getElementById("submitBtn");
-    const resetBtn = document.getElementById("resetBtn");
+    const submitButtons = Array.from(document.querySelectorAll("[data-submit]"));
+    const resetButtons = Array.from(document.querySelectorAll("[data-reset]"));
     const toast = document.getElementById("toast");
     const library = document.getElementById("library");
 
@@ -893,7 +920,9 @@
       const done = answerState.filter((item) => item !== null).length;
       progressText.textContent = `${done} / ${questions.length}`;
       progressBar.style.width = `${done / questions.length * 100}%`;
-      submitBtn.disabled = done !== questions.length;
+      submitButtons.forEach((button) => {
+        button.disabled = done !== questions.length;
+      });
       renderDimBars(calculateScores());
     }
 
@@ -989,8 +1018,8 @@
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    submitBtn.addEventListener("click", renderResult);
-    resetBtn.addEventListener("click", resetQuiz);
+    submitButtons.forEach((button) => button.addEventListener("click", renderResult));
+    resetButtons.forEach((button) => button.addEventListener("click", resetQuiz));
 
     renderLibrary();
     renderQuestions();
