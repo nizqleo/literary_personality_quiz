@@ -1,0 +1,1000 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>名著角色人格测试</title>
+  <meta name="description" content="回答 12 个选择题，看看你更接近哪位名著小说人物。" />
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f7f3e8;
+      --paper-2: #efe4ce;
+      --ink: #202225;
+      --muted: #60656f;
+      --line: #d7cbb4;
+      --red: #9b2f35;
+      --green: #2f6f63;
+      --blue: #315f8f;
+      --gold: #b57a2a;
+      --violet: #6d4c86;
+      --white: #fffaf0;
+      --shadow: 0 18px 48px rgba(59, 43, 25, 0.16);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 12% 10%, rgba(181, 122, 42, 0.16), transparent 28rem),
+        linear-gradient(135deg, #f7f3e8 0%, #ece7db 52%, #e9d9bd 100%);
+      font-family: ui-serif, "Songti SC", "Noto Serif CJK SC", Georgia, "Times New Roman", serif;
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    .app {
+      width: min(1180px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 24px 0 44px;
+    }
+
+    .shell {
+      display: grid;
+      grid-template-columns: 330px minmax(0, 1fr);
+      gap: 22px;
+      align-items: start;
+    }
+
+    .side {
+      position: sticky;
+      top: 18px;
+      min-height: calc(100vh - 42px);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      padding: 22px;
+      border: 1px solid rgba(55, 38, 24, 0.14);
+      background: rgba(255, 250, 240, 0.84);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(14px);
+    }
+
+    .mark {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-height: 44px;
+    }
+
+    .seal {
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      color: var(--white);
+      background: var(--red);
+      border-radius: 50%;
+      font-weight: 800;
+      letter-spacing: 0;
+      box-shadow: inset 0 0 0 2px rgba(255, 250, 240, 0.5);
+      flex: 0 0 auto;
+    }
+
+    h1,
+    h2,
+    h3,
+    p {
+      margin: 0;
+    }
+
+    h1 {
+      font-size: 26px;
+      line-height: 1.12;
+      letter-spacing: 0;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.75;
+    }
+
+    .library {
+      height: 150px;
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 5px;
+      align-items: end;
+      padding: 14px 12px 11px;
+      border: 1px solid rgba(55, 38, 24, 0.12);
+      background:
+        linear-gradient(to top, rgba(49, 95, 143, 0.13), transparent 58%),
+        rgba(247, 243, 232, 0.7);
+      overflow: hidden;
+    }
+
+    .book {
+      height: var(--h);
+      min-height: 58px;
+      background: var(--c);
+      border: 1px solid rgba(20, 20, 20, 0.14);
+      box-shadow: inset 5px 0 rgba(255, 255, 255, 0.18), inset -4px 0 rgba(0, 0, 0, 0.12);
+      position: relative;
+    }
+
+    .book::before,
+    .book::after {
+      content: "";
+      position: absolute;
+      left: 18%;
+      right: 18%;
+      height: 3px;
+      background: rgba(255, 250, 240, 0.55);
+    }
+
+    .book::before {
+      top: 13px;
+    }
+
+    .book::after {
+      bottom: 15px;
+    }
+
+    .progress-box {
+      padding: 14px;
+      border: 1px solid rgba(55, 38, 24, 0.12);
+      background: rgba(255, 250, 240, 0.62);
+    }
+
+    .progress-line {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .bar {
+      height: 9px;
+      overflow: hidden;
+      background: #e2d6c2;
+      border: 1px solid rgba(55, 38, 24, 0.1);
+    }
+
+    .bar > span {
+      display: block;
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, var(--red), var(--gold), var(--green));
+      transition: width 180ms ease;
+    }
+
+    .dim-list {
+      display: grid;
+      gap: 8px;
+      font-size: 13px;
+    }
+
+    .dim-row {
+      display: grid;
+      grid-template-columns: 42px minmax(0, 1fr) 32px;
+      gap: 8px;
+      align-items: center;
+      color: var(--muted);
+    }
+
+    .dim-row strong {
+      color: var(--ink);
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 12px;
+      letter-spacing: 0;
+    }
+
+    .mini-bar {
+      height: 6px;
+      background: #e4d8c4;
+      overflow: hidden;
+    }
+
+    .mini-bar span {
+      display: block;
+      height: 100%;
+      width: 0%;
+      background: var(--blue);
+      transition: width 160ms ease;
+    }
+
+    .panel-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: auto;
+    }
+
+    .btn {
+      min-height: 42px;
+      border: 1px solid rgba(32, 34, 37, 0.18);
+      background: var(--white);
+      color: var(--ink);
+      padding: 10px 12px;
+      border-radius: 6px;
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 14px;
+      font-weight: 650;
+      transition: transform 120ms ease, box-shadow 120ms ease, background 120ms ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 18px rgba(50, 35, 20, 0.12);
+    }
+
+    .btn.primary {
+      color: var(--white);
+      background: var(--ink);
+      border-color: var(--ink);
+    }
+
+    .btn:disabled {
+      cursor: not-allowed;
+      opacity: 0.48;
+      transform: none;
+      box-shadow: none;
+    }
+
+    .content {
+      display: grid;
+      gap: 18px;
+    }
+
+    .intro {
+      padding: 28px;
+      border: 1px solid rgba(55, 38, 24, 0.12);
+      background: rgba(255, 250, 240, 0.82);
+      box-shadow: var(--shadow);
+    }
+
+    .intro h2 {
+      max-width: 620px;
+      font-size: clamp(30px, 5vw, 60px);
+      line-height: 1.02;
+      letter-spacing: 0;
+      margin-bottom: 16px;
+    }
+
+    .intro p {
+      max-width: 680px;
+      color: var(--muted);
+      line-height: 1.78;
+      font-size: 16px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 22px;
+    }
+
+    .stat {
+      padding: 14px;
+      border: 1px solid rgba(55, 38, 24, 0.12);
+      background: rgba(247, 243, 232, 0.82);
+    }
+
+    .stat b {
+      display: block;
+      font-size: 22px;
+      margin-bottom: 4px;
+      color: var(--red);
+    }
+
+    .stat span {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .question-card {
+      padding: 22px;
+      border: 1px solid rgba(55, 38, 24, 0.13);
+      background: rgba(255, 250, 240, 0.86);
+      box-shadow: 0 10px 28px rgba(59, 43, 25, 0.08);
+      border-radius: 8px;
+      scroll-margin-top: 18px;
+    }
+
+    .question-card.missing {
+      outline: 2px solid rgba(155, 47, 53, 0.48);
+    }
+
+    .q-head {
+      display: flex;
+      gap: 14px;
+      align-items: baseline;
+      margin-bottom: 14px;
+    }
+
+    .q-no {
+      color: var(--red);
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0;
+      flex: 0 0 auto;
+    }
+
+    .q-title {
+      font-size: 19px;
+      line-height: 1.45;
+      font-weight: 800;
+    }
+
+    .options {
+      display: grid;
+      gap: 10px;
+    }
+
+    .option {
+      display: grid;
+      grid-template-columns: 34px minmax(0, 1fr);
+      gap: 10px;
+      align-items: center;
+      min-height: 54px;
+      padding: 10px 12px;
+      border: 1px solid rgba(32, 34, 37, 0.13);
+      background: rgba(247, 243, 232, 0.6);
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 120ms ease, border-color 120ms ease, transform 120ms ease;
+    }
+
+    .option:hover {
+      background: rgba(255, 250, 240, 1);
+      border-color: rgba(32, 34, 37, 0.26);
+      transform: translateY(-1px);
+    }
+
+    .option input {
+      inline-size: 20px;
+      block-size: 20px;
+      accent-color: var(--red);
+    }
+
+    .option span {
+      line-height: 1.52;
+      color: #282a2f;
+    }
+
+    .option:has(input:checked) {
+      background: rgba(155, 47, 53, 0.09);
+      border-color: rgba(155, 47, 53, 0.54);
+    }
+
+    .result {
+      display: none;
+      padding: 28px;
+      border: 1px solid rgba(55, 38, 24, 0.13);
+      background: rgba(255, 250, 240, 0.9);
+      box-shadow: var(--shadow);
+    }
+
+    .result.show {
+      display: block;
+    }
+
+    .result-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(260px, 0.75fr);
+      gap: 24px;
+    }
+
+    .eyebrow {
+      color: var(--red);
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .role-name {
+      font-size: clamp(38px, 7vw, 76px);
+      line-height: 0.95;
+      letter-spacing: 0;
+      margin-bottom: 12px;
+    }
+
+    .work {
+      color: var(--muted);
+      font-size: 17px;
+      margin-bottom: 20px;
+    }
+
+    .result-text {
+      color: #34373c;
+      font-size: 17px;
+      line-height: 1.9;
+    }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 18px 0;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      min-height: 30px;
+      padding: 5px 10px;
+      border: 1px solid rgba(32, 34, 37, 0.14);
+      background: rgba(247, 243, 232, 0.78);
+      border-radius: 999px;
+      color: var(--ink);
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 12px;
+      font-weight: 750;
+    }
+
+    .result-side {
+      display: grid;
+      gap: 12px;
+      align-content: start;
+    }
+
+    .mini-panel {
+      padding: 16px;
+      border: 1px solid rgba(55, 38, 24, 0.13);
+      background: rgba(247, 243, 232, 0.62);
+      border-radius: 8px;
+    }
+
+    .mini-panel h3 {
+      font-size: 15px;
+      margin-bottom: 9px;
+    }
+
+    .mini-panel p,
+    .mini-panel li {
+      color: var(--muted);
+      line-height: 1.65;
+      font-size: 14px;
+    }
+
+    .mini-panel ul {
+      padding-left: 18px;
+      margin: 0;
+    }
+
+    .result-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 22px;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 20px;
+      transform: translateX(-50%) translateY(18px);
+      opacity: 0;
+      pointer-events: none;
+      background: var(--ink);
+      color: var(--white);
+      padding: 10px 14px;
+      border-radius: 6px;
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 13px;
+      transition: opacity 180ms ease, transform 180ms ease;
+      z-index: 10;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 900px) {
+      .app {
+        width: min(100% - 22px, 720px);
+        padding-top: 12px;
+      }
+
+      .shell,
+      .result-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .side {
+        position: relative;
+        top: 0;
+        min-height: auto;
+      }
+
+      .library {
+        height: 104px;
+      }
+
+      .stats {
+        grid-template-columns: 1fr;
+      }
+
+      .intro,
+      .result,
+      .question-card {
+        padding: 18px;
+      }
+
+      .q-head {
+        gap: 8px;
+      }
+
+      .q-title {
+        font-size: 17px;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .panel-actions {
+        grid-template-columns: 1fr;
+      }
+
+      .option {
+        grid-template-columns: 28px minmax(0, 1fr);
+        align-items: start;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <div class="shell">
+      <aside class="side" aria-label="测试状态">
+        <div class="mark">
+          <div class="seal">文</div>
+          <h1>名著角色人格测试</h1>
+        </div>
+        <p class="subtitle">12 个选择题，匹配 80 位欧洲、美国、俄罗斯、中国名著小说角色。</p>
+        <div class="library" aria-hidden="true" id="library"></div>
+        <div class="progress-box">
+          <div class="progress-line">
+            <span>已完成</span>
+            <strong id="progressText">0 / 12</strong>
+          </div>
+          <div class="bar" aria-hidden="true"><span id="progressBar"></span></div>
+        </div>
+        <div class="dim-list" id="dimList" aria-label="人格维度分数"></div>
+        <div class="panel-actions">
+          <button class="btn" type="button" id="resetBtn">重答</button>
+          <button class="btn primary" type="button" id="submitBtn">查看结果</button>
+        </div>
+      </aside>
+
+      <section class="content">
+        <section class="intro" aria-labelledby="introTitle">
+          <h2 id="introTitle">你更像哪位小说人物？</h2>
+          <p>这不是心理诊断，而是一套文学人格匹配。系统会根据你的选择，计算探索、社交、秩序、野心、共情、浪漫、现实、内省、反叛九个维度，并给出最接近的角色。</p>
+          <div class="stats" aria-label="测试信息">
+            <div class="stat"><b>80</b><span>名著角色</span></div>
+            <div class="stat"><b>9</b><span>人格维度</span></div>
+            <div class="stat"><b>12</b><span>选择题</span></div>
+          </div>
+        </section>
+
+        <form id="quiz" class="questions" aria-label="人格测试问卷"></form>
+
+        <section class="result" id="result" aria-live="polite"></section>
+      </section>
+    </div>
+  </main>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const dims = {
+      EXP: "探索冒险",
+      SOC: "社交影响",
+      ORD: "秩序责任",
+      AMB: "野心掌控",
+      EMP: "共情照护",
+      ROM: "浪漫理想",
+      REA: "现实策略",
+      INT: "内省敏感",
+      REB: "独立反叛"
+    };
+
+    const dimBrief = {
+      EXP: "新鲜、未知、行动",
+      SOC: "表达、关系、影响",
+      ORD: "规则、承诺、责任",
+      AMB: "胜负、掌控、上升",
+      EMP: "照护、理解、保护",
+      ROM: "爱、意义、理想",
+      REA: "后果、资源、策略",
+      INT: "敏感、反思、孤独",
+      REB: "自由、反抗、自我"
+    };
+
+    const questions = [
+      { q: "当你进入一个完全陌生的新环境，第一反应通常是？", a: [
+        ["先四处看看，越陌生越有意思。", { EXP: 2, REB: 1 }],
+        ["先观察规则和关键人物，别急着行动。", { REA: 2, INT: 1 }],
+        ["找一个可靠的人或小圈子建立连接。", { SOC: 2, EMP: 1 }],
+        ["确认流程、责任和边界，避免出错。", { ORD: 2, REA: 1 }]
+      ] },
+      { q: "面对一个不公平但普遍接受的规则，你更可能？", a: [
+        ["公开质疑，哪怕会惹麻烦。", { REB: 2, ROM: 1 }],
+        ["先判断能不能改变，再决定策略。", { REA: 2, AMB: 1 }],
+        ["尽量保护受影响的人，方法可以温和。", { EMP: 2, ORD: 1 }],
+        ["如果规则维持了整体稳定，我会谨慎处理。", { ORD: 2, REA: 1 }]
+      ] },
+      { q: "你最容易被哪种目标吸引？", a: [
+        ["做一件别人没做成、也没人敢做的事。", { EXP: 2, AMB: 1 }],
+        ["证明自己，获得更高位置或影响力。", { AMB: 2, SOC: 1 }],
+        ["守住重要的人和承诺。", { EMP: 2, ORD: 1 }],
+        ["找到一种真正值得相信的生活方式。", { ROM: 2, INT: 1 }]
+      ] },
+      { q: "你对爱情或亲密关系的默认态度更接近？", a: [
+        ["如果是真正的感情，就不该被世俗完全决定。", { ROM: 2, REB: 1 }],
+        ["感情重要，但现实条件和长期责任也重要。", { ORD: 2, REA: 1 }],
+        ["我容易投入很深，也容易反复感受细节。", { INT: 2, ROM: 1 }],
+        ["亲密关系也需要边界、谈判和清醒。", { REA: 2, INT: 1 }]
+      ] },
+      { q: "团队里没人站出来时，你会？", a: [
+        ["自己先上，边做边改。", { EXP: 2, AMB: 1 }],
+        ["快速组织分工，把局面控住。", { AMB: 2, ORD: 1 }],
+        ["先照顾低落或被忽视的人。", { EMP: 2, SOC: 1 }],
+        ["先判断风险，避免大家一起犯错。", { REA: 2, INT: 1 }]
+      ] },
+      { q: "你更容易欣赏哪类人？", a: [
+        ["敢打破旧局的人。", { REB: 2, EXP: 1 }],
+        ["能把复杂局面算清楚的人。", { REA: 2, INT: 1 }],
+        ["值得托付、有原则的人。", { ORD: 2, EMP: 1 }],
+        ["有感染力、能让大家相信一件事的人。", { SOC: 2, ROM: 1 }]
+      ] },
+      { q: "在压力下，你的弱点更可能是？", a: [
+        ["冲动行动，事后再补。", { EXP: 2, REB: 1 }],
+        ["控制欲变强，难以信任别人。", { AMB: 2, REA: 1 }],
+        ["想太多，迟迟不能行动。", { INT: 2, ROM: 1 }],
+        ["过度承担，把自己压垮。", { EMP: 2, ORD: 1 }]
+      ] },
+      { q: "你在社交场合中通常？", a: [
+        ["能调动气氛，也愿意成为中心。", { SOC: 2, EXP: 1 }],
+        ["观察别人如何互动，再选择位置。", { INT: 2, REA: 1 }],
+        ["只和少数真正信任的人深入连接。", { EMP: 2, INT: 1 }],
+        ["会根据目标经营关系。", { SOC: 2, REA: 1 }]
+      ] },
+      { q: "你处理冲突时更像？", a: [
+        ["先讲原则，不能混淆是非。", { ORD: 2, ROM: 1 }],
+        ["先看筹码，找到对自己最有利的位置。", { REA: 2, AMB: 1 }],
+        ["先让情绪降下来，保留关系可能性。", { EMP: 2, SOC: 1 }],
+        ["先表达真实感受，不想伪装和平。", { REB: 2, INT: 1 }]
+      ] },
+      { q: "你最容易沉迷于什么？", a: [
+        ["一个远大的目标或执念。", { AMB: 2, ROM: 1 }],
+        ["一段关系或一种情感想象。", { ROM: 2, INT: 1 }],
+        ["一个谜题、理论或真相。", { INT: 2, REA: 1 }],
+        ["一种自由流动的新体验。", { EXP: 2, REB: 1 }]
+      ] },
+      { q: "你最自然的领导方式是？", a: [
+        ["制定策略和结构，让事情推进。", { AMB: 2, REA: 1 }],
+        ["用信念和热情感染别人。", { SOC: 2, ROM: 1 }],
+        ["以身作则，承担最重的责任。", { ORD: 2, EMP: 1 }],
+        ["打破僵局，带大家冲出去。", { REB: 2, EXP: 1 }]
+      ] },
+      { q: "如果人生是一部小说，你更像哪种主角？", a: [
+        ["为一个理想或爱付出代价的人。", { ROM: 2, INT: 1 }],
+        ["在复杂现实里经营、上升、掌控的人。", { AMB: 2, REA: 1 }],
+        ["穿越边界、不断逃离和发现的人。", { EXP: 2, REB: 1 }],
+        ["守住责任、保护他人、承受重量的人。", { EMP: 2, ORD: 1 }]
+      ] }
+    ];
+
+    const roles = [
+      ["EU01", "堂吉诃德", "《堂吉诃德》", "欧洲", ["ROM", "EXP", "REB"], "你愿意为理想赋予世界意义，即使旁人觉得那只是幻象。"],
+      ["EU02", "桑丘·潘沙", "《堂吉诃德》", "欧洲", ["REA", "EMP", "ORD"], "你接地气、会盘算，也愿意陪重要的人走一段荒唐但真诚的路。"],
+      ["EU03", "哈姆雷特", "《哈姆雷特》", "欧洲", ["INT", "ROM", "ORD"], "你不缺判断力，真正困住你的是意义、责任和行动之间的裂缝。"],
+      ["EU04", "麦克白", "《麦克白》", "欧洲", ["AMB", "INT", "REA"], "你有上升欲，也容易在野心与恐惧之间被自己追赶。"],
+      ["EU05", "麦克白夫人", "《麦克白》", "欧洲", ["AMB", "REA", "SOC"], "你意志强、目标感重，习惯把软弱从计划里剔除。"],
+      ["EU06", "伊丽莎白·班内特", "《傲慢与偏见》", "欧洲", ["INT", "SOC", "REB"], "你聪明、自尊，愿意修正判断，但不愿放弃人格独立。"],
+      ["EU07", "达西先生", "《傲慢与偏见》", "欧洲", ["ORD", "INT", "ROM"], "你克制、高标准，常常先承担责任，再学习如何表达。"],
+      ["EU08", "爱玛·伍德豪斯", "《爱玛》", "欧洲", ["SOC", "AMB", "EMP"], "你擅长社交判断，也容易把善意变成安排别人的冲动。"],
+      ["EU09", "简·爱", "《简·爱》", "欧洲", ["REB", "ORD", "ROM"], "你重感情，但更重自尊；你可以爱，却不愿失去自己。"],
+      ["EU10", "希斯克利夫", "《呼啸山庄》", "欧洲", ["ROM", "AMB", "INT"], "你的情感强度很高，受伤后容易把爱变成执念和对抗。"],
+      ["EU11", "葛朗台", "《欧也妮·葛朗台》", "欧洲", ["REA", "AMB", "ORD"], "你高度重视资源和安全感，容易把控制当作保护。"],
+      ["EU12", "爱德蒙·唐泰斯", "《基督山伯爵》", "欧洲", ["AMB", "REA", "INT"], "你能长期忍耐和布局，受伤后会把自己重建成更强的版本。"],
+      ["EU13", "冉阿让", "《悲惨世界》", "欧洲", ["EMP", "ORD", "ROM"], "你相信人可以被行动重新定义，也愿意为他人承担重量。"],
+      ["EU14", "沙威", "《悲惨世界》", "欧洲", ["ORD", "REA", "AMB"], "你需要清晰规则和确定秩序，最难忍受价值灰区。"],
+      ["EU15", "于连·索雷尔", "《红与黑》", "欧洲", ["AMB", "INT", "SOC"], "你敏感、自尊、想上升，也擅长在关系中隐藏真实野心。"],
+      ["EU16", "包法利夫人", "《包法利夫人》", "欧洲", ["ROM", "EXP", "INT"], "你需要生活有光泽和戏剧性，平庸会让你窒息。"],
+      ["EU17", "道林·格雷", "《道林·格雷的画像》", "欧洲", ["SOC", "EXP", "REA"], "你被美、体验和他人目光吸引，也容易逃避代价。"],
+      ["EU18", "福尔摩斯", "福尔摩斯系列", "欧洲", ["INT", "REA", "EXP"], "你靠观察、推理和问题感活着，情绪不是你的第一语言。"],
+      ["EU19", "弗兰肯斯坦的怪物", "《弗兰肯斯坦》", "欧洲", ["INT", "EMP", "REB"], "你很敏感，也很渴望被接纳；被拒绝时会激烈反击。"],
+      ["EU20", "梅尔索", "《局外人》", "欧洲", ["INT", "REB", "REA"], "你拒绝假装拥有别人期待的情绪和意义。"],
+      ["US01", "哈克贝利·费恩", "《哈克贝利·费恩历险记》", "美国", ["REB", "EXP", "EMP"], "你天然反感虚伪权威，却保留着朴素而可靠的善意。"],
+      ["US02", "汤姆·索亚", "《汤姆·索亚历险记》", "美国", ["EXP", "SOC", "REB"], "你把生活变成游戏和冒险，擅长让别人进入你的剧本。"],
+      ["US03", "盖茨比", "《了不起的盖茨比》", "美国", ["ROM", "AMB", "SOC"], "你相信人可以凭愿景重塑自己，也容易把过去理想化。"],
+      ["US04", "尼克·卡拉威", "《了不起的盖茨比》", "美国", ["INT", "ORD", "EMP"], "你是观察者，克制、审慎，习惯在旁观中保留判断。"],
+      ["US05", "霍尔顿·考尔菲尔德", "《麦田里的守望者》", "美国", ["INT", "REB", "EMP"], "你对虚伪极其敏感，防御背后是对纯真和保护的渴望。"],
+      ["US06", "阿提克斯·芬奇", "《杀死一只知更鸟》", "美国", ["ORD", "EMP", "ROM"], "你相信原则需要被温和而坚定地实践，而不是高声宣称。"],
+      ["US07", "斯嘉丽·奥哈拉", "《飘》", "美国", ["AMB", "REA", "SOC"], "你生命力强，越到困境越现实，也越能争取主动权。"],
+      ["US08", "瑞德·巴特勒", "《飘》", "美国", ["REA", "SOC", "REB"], "你清醒、犀利、有魅力，不轻易被集体理想绑架。"],
+      ["US09", "亚哈船长", "《白鲸》", "美国", ["AMB", "ROM", "REB"], "你会被一个巨大目标点燃，也可能被它吞没。"],
+      ["US10", "以实玛利", "《白鲸》", "美国", ["EXP", "INT", "EMP"], "你是漂泊型观察者，通过远行和叙述理解世界。"],
+      ["US11", "海丝特·白兰", "《红字》", "美国", ["REB", "ORD", "EMP"], "你能在外界审判中保留尊严，也愿意独自承担选择。"],
+      ["US12", "乔·马奇", "《小妇人》", "美国", ["REB", "EXP", "EMP"], "你独立、热烈、想表达自己，同时又重视亲密关系。"],
+      ["US13", "艾米·马奇", "《小妇人》", "美国", ["SOC", "AMB", "REA"], "你有审美和社交野心，知道理想也需要现实路径。"],
+      ["US14", "多萝西", "《绿野仙踪》", "美国", ["EXP", "EMP", "ORD"], "你愿意出发，但真正寻找的是可靠的归属。"],
+      ["US15", "珍妮·克劳福德", "《他们眼望上苍》", "美国", ["ROM", "REB", "INT"], "你追求自己的声音，不愿让人生只由别人叙述。"],
+      ["US16", "塞丝", "《宠儿》", "美国", ["EMP", "INT", "ORD"], "你保护欲极强，爱对你来说既是力量也是重负。"],
+      ["US17", "桑提亚哥", "《老人与海》", "美国", ["ORD", "INT", "ROM"], "你相信尊严来自坚持，即使结果并不总是胜利。"],
+      ["US18", "兔子安斯特朗", "《兔子，跑吧》", "美国", ["EXP", "REB", "INT"], "你害怕被固定生活困住，常用逃离证明自己还活着。"],
+      ["US19", "麦克墨菲", "《飞越疯人院》", "美国", ["REB", "SOC", "EXP"], "你反感压迫性秩序，擅长用生命力唤醒别人。"],
+      ["US20", "奥吉·马奇", "《奥吉·马奇历险记》", "美国", ["EXP", "REB", "SOC"], "你开放、自由、难以被一条标准道路解释。"],
+      ["RU01", "安娜·卡列尼娜", "《安娜·卡列尼娜》", "俄罗斯", ["ROM", "INT", "REB"], "你追求情感真实，但也容易被爱、孤独和秩序冲突撕裂。"],
+      ["RU02", "列文", "《安娜·卡列尼娜》", "俄罗斯", ["INT", "ORD", "EMP"], "你反复追问生活应该怎样才算正当，并愿意在日常中实践。"],
+      ["RU03", "皮埃尔·别祖霍夫", "《战争与和平》", "俄罗斯", ["INT", "EMP", "ROM"], "你真诚、笨拙、善良，一生都在寻找可以相信的东西。"],
+      ["RU04", "安德烈公爵", "《战争与和平》", "俄罗斯", ["ORD", "INT", "AMB"], "你克制而高傲，对荣誉和意义的要求都很高。"],
+      ["RU05", "娜塔莎·罗斯托娃", "《战争与和平》", "俄罗斯", ["SOC", "ROM", "EXP"], "你情感丰沛、生命力强，容易被爱和当下经验点燃。"],
+      ["RU06", "拉斯柯尔尼科夫", "《罪与罚》", "俄罗斯", ["INT", "AMB", "REB"], "你会用理论审判自己和世界，但情感与罪感不会放过你。"],
+      ["RU07", "索尼娅", "《罪与罚》", "俄罗斯", ["EMP", "ORD", "ROM"], "你有强大的承受力和怜悯心，相信人仍可被救回。"],
+      ["RU08", "伊凡·卡拉马佐夫", "《卡拉马佐夫兄弟》", "俄罗斯", ["INT", "REA", "REB"], "你聪明、怀疑、无法对终极问题装作无所谓。"],
+      ["RU09", "阿廖沙·卡拉马佐夫", "《卡拉马佐夫兄弟》", "俄罗斯", ["EMP", "ROM", "ORD"], "你温柔、信任人，也愿意在混乱中成为连接者。"],
+      ["RU10", "德米特里·卡拉马佐夫", "《卡拉马佐夫兄弟》", "俄罗斯", ["ROM", "EXP", "AMB"], "你激情强、反应快，荣誉、欲望和爱常常同时拉扯你。"],
+      ["RU11", "地下室人", "《地下室手记》", "俄罗斯", ["INT", "REB", "REA"], "你太清楚自己的矛盾，有时会用反抗来证明自由。"],
+      ["RU12", "奥勃洛摩夫", "《奥勃洛摩夫》", "俄罗斯", ["INT", "ROM", "ORD"], "你渴望安稳和柔软生活，也容易被现实行动消耗。"],
+      ["RU13", "巴扎罗夫", "《父与子》", "俄罗斯", ["REB", "REA", "INT"], "你怀疑传统、崇尚硬事实，不轻易承认脆弱。"],
+      ["RU14", "乞乞科夫", "《死魂灵》", "俄罗斯", ["REA", "AMB", "SOC"], "你擅长看见规则缝隙，并把它变成可操作资源。"],
+      ["RU15", "奥涅金", "《叶甫盖尼·奥涅金》", "俄罗斯", ["INT", "REA", "SOC"], "你聪明、疏离、怕庸俗，也可能在真正重要时错过。"],
+      ["RU16", "塔季扬娜", "《叶甫盖尼·奥涅金》", "俄罗斯", ["ROM", "ORD", "INT"], "你深情但克制，最终会把尊严和责任放在冲动之上。"],
+      ["RU17", "阿卡基", "《外套》", "俄罗斯", ["ORD", "INT", "EMP"], "你需要小而稳定的秩序，也希望自己的微小尊严被看见。"],
+      ["RU18", "赫列斯塔科夫", "《钦差大臣》", "俄罗斯", ["SOC", "REA", "EXP"], "你擅长即兴表演和借势，容易被虚荣推着走。"],
+      ["RU19", "罗亭", "《罗亭》", "俄罗斯", ["ROM", "SOC", "INT"], "你有理念和语言魅力，但要警惕行动跟不上信念。"],
+      ["RU20", "普柳什金", "《死魂灵》", "俄罗斯", ["ORD", "REA", "INT"], "你对失去高度敏感，可能把保存变成一种困住自己的习惯。"],
+      ["CN01", "贾宝玉", "《红楼梦》", "中国", ["ROM", "EMP", "REB"], "你重情、厌恶功利规训，对柔软和真实的人有天然偏爱。"],
+      ["CN02", "林黛玉", "《红楼梦》", "中国", ["INT", "ROM", "REB"], "你敏感、自尊、诗性强，情感细节会在你心里放大。"],
+      ["CN03", "薛宝钗", "《红楼梦》", "中国", ["ORD", "REA", "EMP"], "你周全、克制、懂分寸，能在复杂关系中维持体面。"],
+      ["CN04", "王熙凤", "《红楼梦》", "中国", ["AMB", "SOC", "REA"], "你反应快、控场强，擅长在人情和权力之间运作。"],
+      ["CN05", "诸葛亮", "《三国演义》", "中国", ["REA", "ORD", "AMB"], "你以战略服务责任，喜欢把混乱纳入可执行秩序。"],
+      ["CN06", "刘备", "《三国演义》", "中国", ["EMP", "SOC", "ORD"], "你擅长凝聚人心，相信关系、名分和仁义能形成力量。"],
+      ["CN07", "关羽", "《三国演义》", "中国", ["ORD", "ROM", "AMB"], "你的自尊和原则绑定很深，忠义是你判断自己的方式。"],
+      ["CN08", "曹操", "《三国演义》", "中国", ["AMB", "REA", "SOC"], "你清醒、强势、重结果，能在复杂局面中抓住主导权。"],
+      ["CN09", "孙悟空", "《西游记》", "中国", ["REB", "EXP", "AMB"], "你天生不服管，行动力极强，成长来自学会把自由变成担当。"],
+      ["CN10", "唐僧", "《西游记》", "中国", ["ORD", "ROM", "EMP"], "你重信念和戒律，哪怕慢，也要走在自己认为正确的路上。"],
+      ["CN11", "猪八戒", "《西游记》", "中国", ["SOC", "REA", "EXP"], "你现实、会打圆场，也很难完全压住即时欲望。"],
+      ["CN12", "宋江", "《水浒传》", "中国", ["SOC", "ORD", "AMB"], "你擅长经营关系和组织名义，知道人心比蛮力更能成事。"],
+      ["CN13", "鲁智深", "《水浒传》", "中国", ["REB", "EMP", "EXP"], "你粗中有仁，看到不平会先行动再解释。"],
+      ["CN14", "林冲", "《水浒传》", "中国", ["ORD", "INT", "REB"], "你本来相信秩序和忍耐，但被逼到尽头会彻底反抗。"],
+      ["CN15", "武松", "《水浒传》", "中国", ["ORD", "REB", "AMB"], "你刚烈、直接、重荣誉，不喜欢暧昧和退让。"],
+      ["CN16", "阿Q", "《阿Q正传》", "中国", ["INT", "REA", "SOC"], "你容易用解释保护自尊，要警惕把精神胜利当成真正改变。"],
+      ["CN17", "孔乙己", "《孔乙己》", "中国", ["INT", "ORD", "ROM"], "你重身份和体面，但现实可能要求你放下旧证明。"],
+      ["CN18", "祥子", "《骆驼祥子》", "中国", ["ORD", "AMB", "INT"], "你勤奋、想靠努力换稳定，也容易被环境消耗信念。"],
+      ["CN19", "虎妞", "《骆驼祥子》", "中国", ["AMB", "REA", "SOC"], "你强势、现实、敢要，习惯用掌控感抵抗不安全。"],
+      ["CN20", "方鸿渐", "《围城》", "中国", ["INT", "REA", "SOC"], "你聪明、自嘲、看得清荒诞，却常在选择面前迟疑。"]
+    ].map(([id, name, work, region, tags, summary]) => ({ id, name, work, region, tags, summary }));
+
+    const answerState = Array(questions.length).fill(null);
+    const quiz = document.getElementById("quiz");
+    const dimList = document.getElementById("dimList");
+    const progressText = document.getElementById("progressText");
+    const progressBar = document.getElementById("progressBar");
+    const result = document.getElementById("result");
+    const submitBtn = document.getElementById("submitBtn");
+    const resetBtn = document.getElementById("resetBtn");
+    const toast = document.getElementById("toast");
+    const library = document.getElementById("library");
+
+    function renderLibrary() {
+      const colors = ["#9b2f35", "#315f8f", "#2f6f63", "#b57a2a", "#6d4c86", "#6b4b36"];
+      library.innerHTML = Array.from({ length: 30 }, (_, i) => {
+        const h = 58 + ((i * 19) % 76);
+        const c = colors[i % colors.length];
+        return `<span class="book" style="--h:${h}px;--c:${c}"></span>`;
+      }).join("");
+    }
+
+    function renderQuestions() {
+      quiz.innerHTML = questions.map((item, qIndex) => {
+        const options = item.a.map(([text], aIndex) => `
+          <label class="option">
+            <input type="radio" name="q${qIndex}" value="${aIndex}" />
+            <span>${String.fromCharCode(65 + aIndex)}. ${text}</span>
+          </label>
+        `).join("");
+        return `
+          <section class="question-card" id="qcard-${qIndex}">
+            <div class="q-head">
+              <div class="q-no">${String(qIndex + 1).padStart(2, "0")}</div>
+              <h3 class="q-title">${item.q}</h3>
+            </div>
+            <div class="options">${options}</div>
+          </section>
+        `;
+      }).join("");
+
+      quiz.addEventListener("change", (event) => {
+        if (event.target.matches("input[type='radio']")) {
+          const qIndex = Number(event.target.name.replace("q", ""));
+          answerState[qIndex] = Number(event.target.value);
+          document.getElementById(`qcard-${qIndex}`).classList.remove("missing");
+          updateProgress();
+        }
+      });
+    }
+
+    function emptyScores() {
+      return Object.fromEntries(Object.keys(dims).map((key) => [key, 0]));
+    }
+
+    function calculateScores() {
+      const scores = emptyScores();
+      answerState.forEach((choice, qIndex) => {
+        if (choice === null) return;
+        const weights = questions[qIndex].a[choice][1];
+        Object.entries(weights).forEach(([key, value]) => {
+          scores[key] += value;
+        });
+      });
+      return scores;
+    }
+
+    function normalizedScores(scores) {
+      const max = Math.max(...Object.values(scores), 1);
+      return Object.fromEntries(Object.entries(scores).map(([key, value]) => [key, value / max * 10]));
+    }
+
+    function sortedDims(scores, direction = "desc") {
+      return Object.keys(scores).sort((a, b) => direction === "desc" ? scores[b] - scores[a] : scores[a] - scores[b]);
+    }
+
+    function roleScore(role, norm, lowDims) {
+      const weight = [3.2, 2.2, 1.35];
+      let total = 0;
+      role.tags.forEach((tag, index) => {
+        total += (norm[tag] || 0) * weight[index];
+        if (lowDims.includes(tag)) total -= 2.8;
+      });
+      return total;
+    }
+
+    function findMatches(scores) {
+      const norm = normalizedScores(scores);
+      const low = sortedDims(norm, "asc").slice(0, 2);
+      const ranked = roles
+        .map((role) => ({ role, score: roleScore(role, norm, low) }))
+        .sort((a, b) => b.score - a.score);
+      const least = roles
+        .map((role) => ({ role, score: roleScore(role, norm, sortedDims(norm, "desc").slice(0, 2)) }))
+        .sort((a, b) => a.score - b.score)[0].role;
+      return { winner: ranked[0].role, adjacent: ranked.slice(1, 3).map((x) => x.role), least, norm, topDims: sortedDims(norm, "desc").slice(0, 3), lowDims: low };
+    }
+
+    function updateProgress() {
+      const done = answerState.filter((item) => item !== null).length;
+      progressText.textContent = `${done} / ${questions.length}`;
+      progressBar.style.width = `${done / questions.length * 100}%`;
+      submitBtn.disabled = done !== questions.length;
+      renderDimBars(calculateScores());
+    }
+
+    function renderDimBars(scores) {
+      const norm = normalizedScores(scores);
+      dimList.innerHTML = Object.entries(dims).map(([key, label]) => `
+        <div class="dim-row">
+          <strong>${key}</strong>
+          <div class="mini-bar" title="${label}"><span style="width:${norm[key] * 10}%"></span></div>
+          <span>${Math.round(norm[key])}</span>
+        </div>
+      `).join("");
+    }
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add("show");
+      window.setTimeout(() => toast.classList.remove("show"), 1900);
+    }
+
+    function validateAllAnswered() {
+      const firstMissing = answerState.findIndex((item) => item === null);
+      document.querySelectorAll(".question-card").forEach((card) => card.classList.remove("missing"));
+      if (firstMissing === -1) return true;
+      const card = document.getElementById(`qcard-${firstMissing}`);
+      card.classList.add("missing");
+      card.scrollIntoView({ behavior: "smooth", block: "center" });
+      showToast(`还差第 ${firstMissing + 1} 题`);
+      return false;
+    }
+
+    function buildExplanation(match) {
+      const topText = match.topDims.map((key) => `${dims[key]}（${dimBrief[key]}）`).join("、");
+      const lowText = match.lowDims.map((key) => dims[key]).join("、");
+      return `你的高分维度集中在 ${topText}。这组组合说明，你做选择时更依赖这些稳定偏好；而 ${lowText} 相对较低，所以系统会避开那些人格核心建立在这些维度上的角色。`;
+    }
+
+    function renderResult() {
+      if (!validateAllAnswered()) return;
+      const scores = calculateScores();
+      const match = findMatches(scores);
+      const tagHtml = match.winner.tags.map((tag) => `<span class="tag">${dims[tag]}</span>`).join("");
+      const dimHtml = match.topDims.map((tag) => `<li>${dims[tag]}：${dimBrief[tag]}</li>`).join("");
+      const adjacentHtml = match.adjacent.map((role) => `<li>${role.name}，${role.work}</li>`).join("");
+
+      result.innerHTML = `
+        <div class="result-grid">
+          <div>
+            <div class="eyebrow">你的名著角色人格</div>
+            <h2 class="role-name">${match.winner.name}</h2>
+            <div class="work">${match.winner.work} · ${match.winner.region}</div>
+            <p class="result-text">${match.winner.summary}</p>
+            <div class="tag-row">${tagHtml}</div>
+            <p class="result-text">${buildExplanation(match)}</p>
+            <div class="result-actions">
+              <button class="btn primary" type="button" id="copyBtn">复制结果</button>
+              <button class="btn" type="button" id="againBtn">重新测试</button>
+            </div>
+          </div>
+          <div class="result-side">
+            <div class="mini-panel">
+              <h3>你的前三维度</h3>
+              <ul>${dimHtml}</ul>
+            </div>
+            <div class="mini-panel">
+              <h3>相邻角色</h3>
+              <ul>${adjacentHtml}</ul>
+            </div>
+            <div class="mini-panel">
+              <h3>最不像你</h3>
+              <p>${match.least.name}，${match.least.work}。你和这个角色的核心驱动力差异最大。</p>
+            </div>
+          </div>
+        </div>
+      `;
+      result.classList.add("show");
+      result.scrollIntoView({ behavior: "smooth", block: "start" });
+
+      document.getElementById("againBtn").addEventListener("click", resetQuiz);
+      document.getElementById("copyBtn").addEventListener("click", () => {
+        const text = `我的名著角色人格：${match.winner.name}（${match.winner.work}）\n${match.winner.summary}\n前三维度：${match.topDims.map((key) => dims[key]).join("、")}`;
+        navigator.clipboard?.writeText(text).then(() => showToast("已复制结果")).catch(() => showToast("复制失败，可手动选中结果"));
+      });
+    }
+
+    function resetQuiz() {
+      answerState.fill(null);
+      quiz.reset();
+      result.classList.remove("show");
+      result.innerHTML = "";
+      document.querySelectorAll(".question-card").forEach((card) => card.classList.remove("missing"));
+      updateProgress();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    submitBtn.addEventListener("click", renderResult);
+    resetBtn.addEventListener("click", resetQuiz);
+
+    renderLibrary();
+    renderQuestions();
+    updateProgress();
+  </script>
+</body>
+</html>
